@@ -1,0 +1,36 @@
+<!-- Header -->
+<header>
+    <nav>
+        <a class="logo" href="{% url 'core:accueil' %}">
+            <span class="logo-icon">📚</span>
+            <span>EpreuvesPro</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="{% url 'core:accueil' %}">Accueil</a></li>
+            <li><a href="#classes">Classes</a></li>
+            <li><a href="#tarifs">Tarifs</a></li>
+            <li><a href="{% url 'core:contact' %}">Contact</a></li>
+        </ul>
+        <div class="auth-buttons">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard:user_dashboard' %}" class="btn btn-outline">Mon Tableau de Bord</a>
+                <a href="{% url 'accounts:deconnexion' %}" class="btn btn-primary">Déconnexion</a>
+            {% else %}
+                <a href="{% url 'accounts:connexion' %}" class="btn btn-outline">Connexion</a>
+                <a href="{% url 'accounts:inscription' %}" class="btn btn-primary">S'inscrire</a>
+            {% endif %}
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+    </nav>
+</header>
+
+<!-- Messages -->
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

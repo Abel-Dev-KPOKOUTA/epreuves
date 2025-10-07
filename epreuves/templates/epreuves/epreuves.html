@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Épreuves - {{ matiere.nom }}{% endblock %}
+
+{% block content %}
+<div style="margin-top: 100px; padding: 2rem; max-width: 1200px; margin-left: auto; margin-right: auto;">
+    <h1 style="color: #1e293b; margin-bottom: 1rem;">📝 Épreuves de {{ matiere.nom }}</h1>
+    <a href="{% url 'epreuves:liste_matieres' matiere.classe.id %}" style="color: #6366f1; text-decoration: none; margin-bottom: 2rem; display: inline-block;">
+        ← Retour aux matières de {{ matiere.classe.nom }}
+    </a>
+    
+    <!-- DEBUG: Vérification -->
+    <div style="background: #f0f9ff; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+        <p><strong>DEBUG:</strong> {{ epreuves.count }} épreuve(s) trouvée(s) pour {{ matiere.nom }}</p>
+    </div>
+
+    <!-- Organisation par Semestre et Trimestre -->
+    <div style="margin-top: 2rem;">
+        {% regroup epreuves by semestre as semestres_list %}
+        
+        {% for semestre in semestres_list %}
+        <!-- Section Semestre -->
+        <div style="background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin-bottom: 2rem; overflow: hidden;">
+            <!-- En-tête du Semestre -->
+            <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; padding: 1.5rem 2rem;">
+                <h2 style="margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    📚 Semestre {{ semestre.grouper }}
+                    <span style="background: rgba(255,255,255,0.2); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.9rem;">
+                        {{ semestre.list|length }} épreuve{{ semestre.list|length|pluralize }}
+                    </span>
+                </h2>
+            </div>
+
+            <!-- Contenu du Semestre -->
+            <div style="padding: 0;">
+                {% regroup semestre.list by trimestre as trimestres_list %}
+                
+                {% for trimestre in trimestres_list %}
+                <!-- Section Trimestre -->
+                <div style="border-bottom: 1px solid #f1f5f9; ">
+                    <!-- En-tête du Trimestre -->
+                    <div style="background: #f8fafc; padding: 1.2rem 2rem; border-bottom: 1px solid #e2e8f0;">
+                        <h3 style="margin: 0; color: #475569; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                            📅 Trimestre {{ trimestre.grouper }}
+                            <span style="background: #e2e8f0; color: #475569; padding: 0.2rem 0.6rem; border-radius: 15px; font-size: 0.8rem; font-weight: 500;">
+                                {{ trimestre.list|length }} épreuve{{ trimestre.list|length|pluralize }}
+                            </span>
+                        </h3>
+                    </div>
+
+                    <!-- Liste des Épreuves du Trimestre -->
+                    <div style="padding: 1.5rem 2rem;">
+                        {% for epreuve in trimestre.list %}
+                        <div style="border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; background: white; transition: all 0.3s;"
+                             onmouseover="this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'; this.style.transform='translateY(-2px)'"
+                             onmouseout="this.style.boxShadow='none'; this.style.transform='translateY(0)'">
+                            
+                            <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 1rem;">
+                                <div style="flex: 1;">
+                                    <h4 style="color: #1e293b; margin-bottom: 0.5rem; font-size: 1.1rem;">{{ epreuve.titre }}</h4>
+                                    <p style="color: #64748b; font-size: 0.9rem; margin: 0;">
+                                        Ajouté le {{ epreuve.date_ajout|date:"d/m/Y" }}
+                                    </p>
+                                </div>
+                                
+                                {% if epreuve.corrige_disponible %}
+                                <span style="background: #10b981; color: white; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 500;">
+                                    ✅ Corrigé disponible
+                                </span>
+                                {% else %}
+                                <span style="background: #f1f5f9; color: #64748b; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 500;">
+                                    ⏳ En attente
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Boutons de téléchargement -->
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                <a href="{{ epreuve.fichier_epreuve.url }}" 
+                                   style="background: #6366f1; color: white; padding: 0.7rem 1.5rem; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; transition: all 0.2s;"
+                                   onmouseover="this.style.background='#4f46e5'; this.style.transform='scale(1.05)'"
+                                   onmouseout="this.style.background='#6366f1'; this.style.transform='scale(1)'"
+                                   download>
+                                   📄 Télécharger l'épreuve
+                                </a>
+                                
+                                {% if epreuve.corrige_disponible %}
+                                    <a href="{{ epreuve.fichier_corrige.url }}" 
+                                       style="background: #10b981; color: white; padding: 0.7rem 1.5rem; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; transition: all 0.2s;"
+                                       onmouseover="this.style.background='#059669'; this.style.transform='scale(1.05)'"
+                                       onmouseout="this.style.background='#10b981'; this.style.transform='scale(1)'"
+                                       download>
+                                       ✅ Télécharger le corrigé
+                                    </a>
+                                {% else %}
+                                    <span style="background: #f1f5f9; color: #64748b; padding: 0.7rem 1.5rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500;">
+                                        ⏳ Corrigé non disponible
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <!-- Aucune épreuve -->
+        <div style="text-align: center; padding: 4rem; color: #64748b; background: #f8fafc; border-radius: 15px;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📝</div>
+            <h3 style="color: #1e293b; margin-bottom: 1rem;">Aucune épreuve disponible</h3>
+            <p style="margin-bottom: 2rem;">Aucune épreuve n'a été ajoutée pour cette matière.</p>
+            {% if user.is_superuser %}
+                <a href="/admin/epreuves/epreuve/add/" 
+                   style="background: #6366f1; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 10px; display: inline-block; font-weight: 500; transition: all 0.3s;"
+                   onmouseover="this.style.background='#4f46e5'; this.style.transform='translateY(-2px)'"
+                   onmouseout="this.style.background='#6366f1'; this.style.transform='translateY(0)'">
+                   ➕ Ajouter des épreuves
+                </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+// Animation d'apparition progressive
+document.addEventListener('DOMContentLoaded', function() {
+    const semestres = document.querySelectorAll('[style*="box-shadow"]');
+    semestres.forEach((semestre, index) => {
+        semestre.style.opacity = '0';
+        semestre.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            semestre.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            semestre.style.opacity = '1';
+            semestre.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

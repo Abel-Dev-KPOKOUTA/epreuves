@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ classe.nom }} - Matières - EpreuvesPro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .matieres-page {
+        background: #f8fafc;
+        min-height: calc(100vh - 70px);
+        padding: 2rem;
+    }
+
+    .matieres-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .breadcrumb {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .matieres-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .matiere-card {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+    .matiere-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .matiere-title {
+        font-size: 1.3rem;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .matiere-stats {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .stat {
+        background: #f1f5f9;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+    }
+
+    .btn-period {
+        display: block;
+        text-align: center;
+        background: #6366f1;
+        color: white;
+        padding: 0.8rem;
+        border-radius: 8px;
+        text-decoration: none;
+        margin-bottom: 0.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-period:hover {
+        background: #8b5cf6;
+        transform: translateY(-2px);
+    }
+
+
+    .btn-period.disabled {
+        background: #f1f5f9;
+        color: #94a3b8;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .btn-period.disabled:hover {
+        transform: none;
+        background: #f1f5f9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="matieres-page">
+    <div class="matieres-container">
+        
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{% url 'dashboard:user_dashboard' %}">← Retour au tableau de bord</a>
+        </nav>
+
+        <!-- Header -->
+        <div class="page-header">
+            <h1>{{ classe.nom }}</h1>
+            <p>{{ total_matieres }} matière{{ total_matieres|pluralize }} • {{ total_epreuves }} épreuve{{ total_epreuves|pluralize }}</p>
+        </div>
+
+        <!-- Matières Grid -->
+        <div class="matieres-grid">
+            {% for matiere in matieres %}
+            <div class="matiere-card">
+                <h3 class="matiere-title">{{ matiere.nom }}</h3>
+                
+                <div class="matiere-stats">
+                    <span class="stat">{{ matiere.total_epreuves }} épreuve{{ matiere.total_epreuves|pluralize }}</span>
+                    <span class="stat">{{ matiere.corriges_disponibles }} corrigé{{ matiere.corriges_disponibles|pluralize }}</span>
+                </div>
+
+
+                
+                <div class="period-links">
+                    <a href="{% url 'dashboard:liste_par_periode' classe.id 1 1 %}" class="btn-period {% if matiere.s1_t1 == 0 %}disabled{% endif %}">
+                        S1 T1 ({{ matiere.s1_t1 }})
+                    </a>
+                    <a href="{% url 'dashboard:liste_par_periode' classe.id 1 2 %}" class="btn-period {% if matiere.s1_t2 == 0 %}disabled{% endif %}">
+                        S1 T2 ({{ matiere.s1_t2 }})
+                    </a>
+                    <a href="{% url 'dashboard:liste_par_periode' classe.id 1 3 %}" class="btn-period {% if matiere.s1_t3 == 0 %}disabled{% endif %}">
+                        S1 T3 ({{ matiere.s1_t3 }})
+                    </a>
+                    <a href="{% url 'dashboard:liste_par_periode' classe.id 2 1 %}" class="btn-period {% if matiere.s2_t1 == 0 %}disabled{% endif %}">
+                        S2 T1 ({{ matiere.s2_t1 }})
+                    </a>
+                    <a href="{% url 'dashboard:liste_par_periode' classe.id 2 2 %}" class="btn-period {% if matiere.s2_t2 == 0 %}disabled{% endif %}">
+                        S2 T2 ({{ matiere.s2_t2 }})
+                    </a>
+                    <a href="{% url 'dashboard:liste_par_periode' classe.id 2 3 %}" class="btn-period {% if matiere.s2_t3 == 0 %}disabled{% endif %}">
+                        S2 T3 ({{ matiere.s2_t3 }})
+                    </a>
+                </div>
+
+
+
+            </div>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #64748b;">
+                <p>Aucune matière disponible pour cette classe.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

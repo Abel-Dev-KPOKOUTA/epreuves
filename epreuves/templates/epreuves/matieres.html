@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Matières - {{ classe.nom }}{% endblock %}
+
+{% block content %}
+<div style="margin-top: 100px; padding: 2rem; max-width: 1200px; margin-left: auto; margin-right: auto;">
+    <h1 style="color: #1e293b; margin-bottom: 1rem;">📚 Matières de {{ classe.nom }}</h1>
+    <a href="{% url 'core:accueil' %}" style="color: #6366f1; text-decoration: none; margin-bottom: 2rem; display: inline-block;">← Retour à l'accueil</a>
+    
+    <!-- DEBUG: Vérification -->
+    <div style="background: #f0f9ff; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+        <p><strong>DEBUG:</strong> {{ matieres.count }} matière(s) trouvée(s) pour {{ classe.nom }}</p>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        {% for matiere in matieres %}
+        <a href="{% url 'epreuves:liste_epreuves' matiere.id %}" 
+           style="border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; background: white; cursor: pointer; transition: all 0.3s; display: block; text-decoration: none; color: inherit;"
+           onmouseover="this.style.boxShadow='0 5px 15px rgba(0,0,0,0.1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='#6366f1'"
+           onmouseout="this.style.boxShadow='none'; this.style.transform='translateY(0)'; this.style.borderColor='#e2e8f0'">
+            <h3 style="color: #1e293b; margin-bottom: 0.5rem;">{{ matiere.nom }}</h3>
+            <p style="color: #64748b; margin-bottom: 0.5rem;">
+                {{ matiere.epreuves.count }} épreuve{{ matiere.epreuves.count|pluralize }} disponible{{ matiere.epreuves.count|pluralize }}
+            </p>
+            <small style="color: #94a3b8;">Cliquez pour voir les épreuves →</small>
+        </a>
+        {% empty %}
+        <div style="text-align: center; padding: 3rem; color: #64748b; background: #f8fafc; border-radius: 10px;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📚</div>
+            <h3 style="color: #1e293b; margin-bottom: 1rem;">Aucune matière disponible</h3>
+            <p>Les matières n'ont pas encore été ajoutées pour cette classe.</p>
+            {% if user.is_superuser %}
+                <a href="/admin/epreuves/matiere/add/" 
+                   style="background: #6366f1; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 10px; display: inline-block; margin-top: 1rem;">
+                   ➕ Ajouter des matières
+                </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Livres - EpreuvesPro{% endblock %}
+
+{% block content %}
+<div style="margin-top: 100px; padding: 2rem; max-width: 1200px; margin-left: auto; margin-right: auto;">
+    <h1 style="color: #1e293b; margin-bottom: 1rem;">📖 Livres disponibles</h1>
+    <a href="{% url 'core:accueil' %}" style="color: #6366f1; text-decoration: none; margin-bottom: 2rem; display: inline-block;">← Retour à l'accueil</a>
+    
+    <div style="margin-top: 2rem;">
+        {% for livre in livres %}
+        <div style="border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; background: white;">
+            <h3 style="color: #1e293b; margin-bottom: 0.5rem;">{{ livre.titre }}</h3>
+            <p style="color: #64748b; margin-bottom: 1rem;">
+                📚 Classe: {{ livre.classe.nom }}
+            </p>
+            <a href="{{ livre.fichier.url }}" 
+               style="background: #f59e0b; color: white; padding: 0.7rem 1.5rem; text-decoration: none; border-radius: 5px; display: inline-block;"
+               download>
+               📥 Télécharger le livre
+            </a>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 3rem; color: #64748b;">
+            <p style="font-size: 1.2rem;">Aucun livre disponible pour le moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

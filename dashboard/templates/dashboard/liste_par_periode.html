@@ -1,0 +1,528 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ classe.nom }} - Semestre {{ semestre }} Trimestre {{ trimestre }} - EpreuvesPro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .periode-page {
+        background: #f8fafc;
+        min-height: calc(100vh - 70px);
+        padding: 2rem;
+    }
+
+    .periode-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        background: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .breadcrumb-list {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        list-style: none;
+        flex-wrap: wrap;
+    }
+
+    .breadcrumb-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #64748b;
+    }
+
+    .breadcrumb-item a {
+        color: #6366f1;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .breadcrumb-item a:hover {
+        color: #8b5cf6;
+    }
+
+    .breadcrumb-item.active {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    /* Header */
+    .periode-header {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .periode-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .periode-info {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .info-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.6rem 1.2rem;
+        border-radius: 25px;
+        backdrop-filter: blur(10px);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .filter-select {
+        padding: 0.8rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .filter-select:focus {
+        outline: none;
+        border-color: #6366f1;
+    }
+
+    /* Matières Grid */
+    .matieres-section {
+        margin-bottom: 3rem;
+    }
+
+    .matiere-block {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .matiere-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .matiere-title {
+        font-size: 1.5rem;
+        color: #1e293b;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .matiere-count {
+        background: #f1f5f9;
+        color: #64748b;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+
+    /* Epreuves List */
+    .epreuves-grid {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .epreuve-card {
+        background: #f8fafc;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .epreuve-card:hover {
+        border-color: #6366f1;
+        box-shadow: 0 5px 15px rgba(99, 102, 241, 0.15);
+        transform: translateX(5px);
+    }
+
+    .epreuve-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+    }
+
+    .epreuve-title {
+        font-size: 1.1rem;
+        color: #1e293b;
+        font-weight: 600;
+        flex: 1;
+    }
+
+    .epreuve-date {
+        color: #64748b;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .epreuve-meta {
+        display: flex;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .epreuve-actions {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-download {
+        padding: 0.7rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .btn-favorite {
+        background: white;
+        color: #f59e0b;
+        border: 2px solid #f59e0b;
+    }
+
+    .btn-favorite:hover {
+        background: #f59e0b;
+        color: white;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #64748b;
+    }
+
+    .empty-icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    /* Stats Cards */
+    .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #6366f1;
+    }
+
+    .stat-label {
+        color: #64748b;
+        font-size: 0.9rem;
+        margin-top: 0.3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .periode-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .periode-info {
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .matiere-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .epreuve-actions {
+            flex-direction: column;
+        }
+
+        .btn-download {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="periode-page">
+    <div class="periode-container">
+        
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <ul class="breadcrumb-list">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'dashboard:user_dashboard' %}">Tableau de bord</a>
+                </li>
+                <li class="breadcrumb-item">→</li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'dashboard:liste_matieres' classe.id %}">{{ classe.nom }}</a>
+                </li>
+                <li class="breadcrumb-item">→</li>
+                <li class="breadcrumb-item active">
+                    Semestre {{ semestre }} - Trimestre {{ trimestre }}
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Header -->
+        <div class="periode-header">
+            <h1>{{ classe.nom }}</h1>
+            <div class="periode-info">
+                <span class="info-badge">Semestre {{ semestre }}</span>
+                <span class="info-badge">Trimestre {{ trimestre }}</span>
+                <span class="info-badge">{{ total_epreuves }} épreuve{{ total_epreuves|pluralize }}</span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_epreuves }}</div>
+                <div class="stat-label">Épreuves</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ matieres_dict|length }}</div>
+                <div class="stat-label">Matières</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ epreuves|length }}</div>
+                <div class="stat-label">Documents</div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <select class="filter-select" id="matiereFilter">
+                <option value="all">Toutes les matières</option>
+                {% for matiere_nom in matieres_dict.keys %}
+                <option value="{{ matiere_nom }}">{{ matiere_nom }}</option>
+                {% endfor %}
+            </select>
+            
+            <select class="filter-select" id="corrigeFilter">
+                <option value="all">Tous les documents</option>
+                <option value="with">Avec corrigé</option>
+                <option value="without">Sans corrigé</option>
+            </select>
+        </div>
+
+        <!-- Epreuves par matière -->
+        <div class="matieres-section">
+            {% for matiere_nom, epreuves_list in matieres_dict.items %}
+            <div class="matiere-block" data-matiere="{{ matiere_nom }}">
+                <div class="matiere-header">
+                    <h2 class="matiere-title">
+                        {{ matiere_nom }}
+                    </h2>
+                    <span class="matiere-count">{{ epreuves_list|length }} épreuve{{ epreuves_list|length|pluralize }}</span>
+                </div>
+
+                <div class="epreuves-grid">
+                    {% for epreuve in epreuves_list %}
+                    <div class="epreuve-card" data-has-corrige="{% if epreuve.fichier_corrige %}yes{% else %}no{% endif %}">
+                        <div class="epreuve-header">
+                            <h3 class="epreuve-title">{{ epreuve.titre }}</h3>
+                            <span class="epreuve-date">
+                                {{ epreuve.date_ajout|date:"d/m/Y" }}
+                            </span>
+                        </div>
+
+                        <div class="epreuve-meta">
+                            <span class="meta-item">
+                                Semestre {{ epreuve.semestre }}
+                            </span>
+                            <span class="meta-item">
+                                Trimestre {{ epreuve.trimestre }}
+                            </span>
+                            {% if epreuve.annee_scolaire %}
+                            <span class="meta-item">
+                                {{ epreuve.annee_scolaire }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="epreuve-actions">
+                            <!-- POUR L'ÉPREUVE -->
+                            <a href="{% url 'epreuves:telecharger_epreuve' epreuve.id 'epreuve' %}" class="btn-download btn-primary">
+                                📥 Télécharger l'épreuve
+                            </a>
+
+                            <!-- POUR LE CORRIGÉ -->
+                            {% if epreuve.fichier_corrige %}
+                            <a href="{% url 'epreuves:telecharger_epreuve' epreuve.id 'corrige' %}" class="btn-download btn-success">
+                                📥 Télécharger le corrigé
+                            </a>
+                            {% else %}
+                            <span class="btn-download btn-secondary">
+                                📝 Corrigé bientôt disponible
+                            </span>
+                            {% endif %}
+
+                            <button class="btn-download btn-favorite" onclick="alert('Fonctionnalité favoris bientôt disponible')">
+                                ⭐ Favori
+                            </button>
+                        </div>
+
+
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h2>Aucune épreuve disponible</h2>
+                <p>Il n'y a pas encore d'épreuve pour cette période.</p>
+                <p>Les épreuves seront ajoutées très bientôt !</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Filter by matiere
+    document.getElementById('matiereFilter').addEventListener('change', function() {
+        const selected = this.value;
+        const blocks = document.querySelectorAll('.matiere-block');
+        
+        blocks.forEach(block => {
+            if (selected === 'all' || block.dataset.matiere === selected) {
+                block.style.display = 'block';
+            } else {
+                block.style.display = 'none';
+            }
+        });
+    });
+
+    // Filter by corrige
+    document.getElementById('corrigeFilter').addEventListener('change', function() {
+        const selected = this.value;
+        const cards = document.querySelectorAll('.epreuve-card');
+        
+        cards.forEach(card => {
+            const hasCorrige = card.dataset.hasCorrige;
+            
+            if (selected === 'all') {
+                card.style.display = 'block';
+            } else if (selected === 'with' && hasCorrige === 'yes') {
+                card.style.display = 'block';
+            } else if (selected === 'without' && hasCorrige === 'no') {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+
+    // Toggle favorite
+    function toggleFavorite(epreuveId) {
+        fetch(`/epreuves/${epreuveId}/toggle-favorite/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.is_favorite ? 'Ajouté aux favoris !' : 'Retiré des favoris');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+</script>
+{% endblock %}

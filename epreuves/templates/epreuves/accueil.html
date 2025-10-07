@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .classe-list { list-style: none; padding: 0; }
+        .classe-item { margin: 10px 0; }
+        .classe-link { 
+            text-decoration: none; 
+            color: #2c3e50; 
+            font-size: 18px;
+            padding: 10px;
+            display: block;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .classe-link:hover { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+        <h1>📚 Plateforme d'Épreuves Scolaires</h1>
+    
+    <h2>Choisis ta classe :</h2>
+    
+    <ul class="classe-list">
+        {% for classe in classes %}
+        <li class="classe-item">
+            <a href="{% url 'epreuves:liste_matieres' classe.id %}" class="classe-link">
+                🎒 {{ classe.nom }}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <div style="margin-top: 30px;">
+        <a href="{% url 'epreuves:liste_livres' %}" style="color: #e74c3c;">📖 Voir tous les livres</a>
+    </div>
+</body>
+</html>
